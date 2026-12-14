@@ -77,22 +77,70 @@ function Card(code, key) {
   );
 }
 
+function CardBack(t, key) {
+  return h(
+    'div',
+    {
+      key,
+      style: {
+        display: 'flex',
+        width: 82,
+        height: 114,
+        background: t.headerBg,
+        borderRadius: 10,
+        padding: 6,
+        border: `2px solid ${t.border}`,
+        boxShadow: '0 8px 18px rgba(0,0,0,0.45)',
+      },
+    },
+    h(
+      'div',
+      {
+        style: {
+          display: 'flex',
+          width: '100%',
+          height: '100%',
+          borderRadius: 6,
+          border: `1.5px dashed ${t.border}`,
+          alignItems: 'center',
+          justifyContent: 'center',
+          fontSize: 30,
+          color: t.accent,
+        },
+      },
+      '♦'
+    )
+  );
+}
+
 export default async function handler(req) {
   const { searchParams, origin } = new URL(req.url);
   const themeKey = (searchParams.get('theme') || 'libree').toLowerCase();
   const t = THEMES[themeKey] || THEMES.libree;
+  const mode = (searchParams.get('mode') || 'result').toLowerCase();
+  const isOpen = mode === 'open';
 
   const round = searchParams.get('round') || '1';
-  const pScore = searchParams.get('ps') || '9';
-  const bScore = searchParams.get('bs') || '5';
+  const pScore = isOpen ? '?' : searchParams.get('ps') || '9';
+  const bScore = isOpen ? '?' : searchParams.get('bs') || '5';
   const outcome = (searchParams.get('out') || 'P').toUpperCase();
   const pCards = (searchParams.get('pc') || '7♠,2♥').split(',').filter(Boolean);
   const bCards = (searchParams.get('bc') || 'K♦,5♣').split(',').filter(Boolean);
 
-  const outcomeLabel =
-    outcome === 'P' ? 'PLAYER WINS' : outcome === 'B' ? 'BANKER WINS' : 'TIE GAME';
-  const outcomeColor =
-    outcome === 'P' ? '#3b82f6' : outcome === 'B' ? '#ef4444' : '#22c55e';
+  const badgeLabel = isOpen
+    ? 'BETTING OPEN'
+    : outcome === 'P'
+      ? 'PLAYER WINS'
+      : outcome === 'B'
+        ? 'BANKER WINS'
+        : 'TIE GAME';
+  const badgeColor = isOpen
+    ? '#d97706'
+    : outcome === 'P'
+      ? '#3b82f6'
+      : outcome === 'B'
+        ? '#ef4444'
+        : '#22c55e';
 
   return new ImageResponse(
     h(
@@ -157,14 +205,14 @@ export default async function handler(req) {
             {
               style: {
                 display: 'flex',
-                background: outcomeColor,
+                background: badgeColor,
                 padding: '8px 18px',
                 borderRadius: 999,
                 fontSize: 18,
                 fontWeight: 700,
               },
             },
-            outcomeLabel
+            badgeLabel
           )
         ),
         h(
@@ -174,20 +222,30 @@ export default async function handler(req) {
             'div',
             { style: { display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 12 } },
             h('div', { style: { display: 'flex', fontSize: 22, fontWeight: 700, color: '#60a5fa' } }, `PLAYER • ${pScore}`),
-            h('div', { style: { display: 'flex', gap: 10 } }, ...pCards.map((c, i) => Card(c, `p${i}`)))
+            h(
+              'div',
+              { style: { display: 'flex', gap: 10 } },
+              ...(isOpen ? [CardBack(t, 'pb1'), CardBack(t, 'pb2')] : pCards.map((c, i) => Card(c, `p${i}`)))
+            )
           ),
           h('div', { style: { display: 'flex', fontSize: 28, fontWeight: 700, color: t.accent } }, 'VS'),
           h(
             'div',
             { style: { display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 12 } },
             h('div', { style: { display: 'flex', fontSize: 22, fontWeight: 700, color: '#f87171' } }, `BANKER • ${bScore}`),
-            h('div', { style: { display: 'flex', gap: 10 } }, ...bCards.map((c, i) => Card(c, `b${i}`)))
+            h(
+              'div',
+              { style: { display: 'flex', gap: 10 } },
+              ...(isOpen ? [CardBack(t, 'bb1'), CardBack(t, 'bb2')] : bCards.map((c, i) => Card(c, `b${i}`)))
+            )
           )
         ),
         h(
           'div',
           { style: { display: 'flex', justifyContent: 'center', fontSize: 13, color: '#cbd5e1' } },
-          'No-Commission Punto Banco • Powered by LiBREE Baccarat Club'
+          isOpen
+            ? 'Cards Dealt Face-Down • Place Your Bets on the Master Post!'
+            : 'No-Commission Punto Banco • Powered by LiBREE Baccarat Club'
         )
       )
     ),
