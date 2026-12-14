@@ -1,0 +1,7 @@
+{
+  "name": "libree-baccarat-og",
+  "private": true,
+  "dependencies": {
+    "@vercel/og": "^0.6.3"
+  }
+}
