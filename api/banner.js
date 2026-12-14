@@ -1,6 +1,9 @@
+import React from 'react';
 import { ImageResponse } from '@vercel/og';
 
 export const config = { runtime: 'edge' };
+
+const h = React.createElement;
 
 const THEMES = {
   moneydust: {
@@ -45,14 +48,17 @@ const THEMES = {
   },
 };
 
-function Card({ code }) {
+function Card(code, key) {
   const rank = code.slice(0, -1);
   const suit = code.slice(-1);
   const isRed = suit === '♥' || suit === '♦';
   const color = isRed ? '#dc2626' : '#111827';
-  return (
-    <div
-      style={{
+
+  return h(
+    'div',
+    {
+      key,
+      style: {
         display: 'flex',
         flexDirection: 'column',
         justifyContent: 'space-between',
@@ -63,12 +69,11 @@ function Card({ code }) {
         padding: '8px 10px',
         border: '2px solid #e5e7eb',
         boxShadow: '0 8px 18px rgba(0,0,0,0.45)',
-      }}
-    >
-      <div style={{ display: 'flex', fontSize: 22, fontWeight: 700, color }}>{rank}{suit}</div>
-      <div style={{ display: 'flex', justifyContent: 'center', fontSize: 36, color }}>{suit}</div>
-      <div style={{ display: 'flex', justifyContent: 'flex-end', fontSize: 18, fontWeight: 700, color }}>{rank}{suit}</div>
-    </div>
+      },
+    },
+    h('div', { style: { display: 'flex', fontSize: 22, fontWeight: 700, color } }, `${rank}${suit}`),
+    h('div', { style: { display: 'flex', justifyContent: 'center', fontSize: 36, color } }, suit),
+    h('div', { style: { display: 'flex', justifyContent: 'flex-end', fontSize: 18, fontWeight: 700, color } }, `${rank}${suit}`)
   );
 }
 
@@ -90,9 +95,10 @@ export default async function handler(req) {
     outcome === 'P' ? '#3b82f6' : outcome === 'B' ? '#ef4444' : '#22c55e';
 
   return new ImageResponse(
-    (
-      <div
-        style={{
+    h(
+      'div',
+      {
+        style: {
           display: 'flex',
           flexDirection: 'column',
           width: '100%',
@@ -101,10 +107,12 @@ export default async function handler(req) {
           padding: 24,
           fontFamily: 'sans-serif',
           color: '#ffffff',
-        }}
-      >
-        <div
-          style={{
+        },
+      },
+      h(
+        'div',
+        {
+          style: {
             display: 'flex',
             flexDirection: 'column',
             width: '100%',
@@ -113,10 +121,12 @@ export default async function handler(req) {
             borderRadius: 18,
             padding: 18,
             justifyContent: 'space-between',
-          }}
-        >
-          <div
-            style={{
+          },
+        },
+        h(
+          'div',
+          {
+            style: {
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'space-between',
@@ -124,69 +134,62 @@ export default async function handler(req) {
               border: `1.5px solid ${t.border}`,
               borderRadius: 12,
               padding: '10px 16px',
-            }}
-          >
-            <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
-              <img
-                src={`${origin}/logos/${t.logo}`}
-                width={52}
-                height={52}
-                style={{ borderRadius: 26, border: `2px solid ${t.border}` }}
-              />
-              <div style={{ display: 'flex', flexDirection: 'column' }}>
-                <div style={{ display: 'flex', fontSize: 22, fontWeight: 700, color: t.accent }}>
-                  {t.name}
-                </div>
-                <div style={{ display: 'flex', fontSize: 13, color: '#e5e7eb' }}>
-                  OFFICIAL BACCARAT TABLE • ROUND #{round}
-                </div>
-              </div>
-            </div>
-            <div
-              style={{
+            },
+          },
+          h(
+            'div',
+            { style: { display: 'flex', alignItems: 'center', gap: 14 } },
+            h('img', {
+              src: `${origin}/logos/${t.logo}`,
+              width: 52,
+              height: 52,
+              style: { borderRadius: 26, border: `2px solid ${t.border}` },
+            }),
+            h(
+              'div',
+              { style: { display: 'flex', flexDirection: 'column' } },
+              h('div', { style: { display: 'flex', fontSize: 22, fontWeight: 700, color: t.accent } }, t.name),
+              h('div', { style: { display: 'flex', fontSize: 13, color: '#e5e7eb' } }, `OFFICIAL BACCARAT TABLE • ROUND #${round}`)
+            )
+          ),
+          h(
+            'div',
+            {
+              style: {
                 display: 'flex',
                 background: outcomeColor,
                 padding: '8px 18px',
                 borderRadius: 999,
                 fontSize: 18,
                 fontWeight: 700,
-              }}
-            >
-              {outcomeLabel}
-            </div>
-          </div>
-
-          <div style={{ display: 'flex', justifyContent: 'space-around', alignItems: 'center', padding: '10px 0' }}>
-            <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 12 }}>
-              <div style={{ display: 'flex', fontSize: 22, fontWeight: 700, color: '#60a5fa' }}>
-                PLAYER • {pScore}
-              </div>
-              <div style={{ display: 'flex', gap: 10 }}>
-                {pCards.map((c, i) => (
-                  <Card key={i} code={c} />
-                ))}
-              </div>
-            </div>
-
-            <div style={{ display: 'flex', fontSize: 28, fontWeight: 700, color: t.accent }}>VS</div>
-
-            <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 12 }}>
-              <div style={{ display: 'flex', fontSize: 22, fontWeight: 700, color: '#f87171' }}>
-                BANKER • {bScore}
-              </div>
-              <div style={{ display: 'flex', gap: 10 }}>
-                {bCards.map((c, i) => (
-                  <Card key={i} code={c} />
-                ))}
-              </div>
-            </div>
-          </div>
-
-          <div style={{ display: 'flex', justifyContent: 'center', fontSize: 13, color: '#cbd5e1' }}>
-            No-Commission Punto Banco • Powered by LiBREE Baccarat Club
-          </div>
-        </div>
-      </div>
+              },
+            },
+            outcomeLabel
+          )
+        ),
+        h(
+          'div',
+          { style: { display: 'flex', justifyContent: 'space-around', alignItems: 'center', padding: '10px 0' } },
+          h(
+            'div',
+            { style: { display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 12 } },
+            h('div', { style: { display: 'flex', fontSize: 22, fontWeight: 700, color: '#60a5fa' } }, `PLAYER • ${pScore}`),
+            h('div', { style: { display: 'flex', gap: 10 } }, ...pCards.map((c, i) => Card(c, `p${i}`)))
+          ),
+          h('div', { style: { display: 'flex', fontSize: 28, fontWeight: 700, color: t.accent } }, 'VS'),
+          h(
+            'div',
+            { style: { display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 12 } },
+            h('div', { style: { display: 'flex', fontSize: 22, fontWeight: 700, color: '#f87171' } }, `BANKER • ${bScore}`),
+            h('div', { style: { display: 'flex', gap: 10 } }, ...bCards.map((c, i) => Card(c, `b${i}`)))
+          )
+        ),
+        h(
+          'div',
+          { style: { display: 'flex', justifyContent: 'center', fontSize: 13, color: '#cbd5e1' } },
+          'No-Commission Punto Banco • Powered by LiBREE Baccarat Club'
+        )
+      )
     ),
     { width: 900, height: 420 }
   );
